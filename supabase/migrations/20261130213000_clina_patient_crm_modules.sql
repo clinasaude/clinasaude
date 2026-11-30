@@ -14,7 +14,7 @@ CREATE POLICY "Paciente gerencia sua mochila" ON public.patient_backpack_notes
  FOR ALL TO authenticated USING (patient_id = (SELECT auth.uid())) WITH CHECK (patient_id = (SELECT auth.uid()));
 
 CREATE TABLE IF NOT EXISTS public.patient_session_insights (
-  id UUID PRIMARY PRIMARY KEY DEFAULT gen_random_uuid(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   patient_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
   appointment_id UUID REFERENCES public.appointments(id) ON DELETE SET NULL,
   insight_text TEXT NOT NULL,
@@ -26,7 +26,7 @@ CREATE POLICY "Paciente gerencia seus insights" ON public.patient_session_insigh
  FOR ALL TO authenticated USING (patient_id = (SELECT auth.uid())) WITH CHECK (patient_id = (SELECT auth.uid()));
 
 CREATE TABLE IF NOT EXISTS public.patient_clinical_profiles (
-  patient_id UUID PRIMARY PRIMARY KEY REFERENCES public.profiles(id) ON DELETE CASCADE,
+  patient_id UUID PRIMARY KEY REFERENCES public.profiles(id) ON DELETE CASCADE,
   emergency_contact_name TEXT,
   emergency_contact_phone TEXT,
   emergency_contact_relation TEXT,
@@ -45,7 +45,7 @@ CREATE POLICY "Profissional visualiza contato de seus pacientes" ON public.patie
  ));
 
 CREATE TABLE IF NOT EXISTS public.clinical_issued_documents (
-  id UUID PRIMARY PRIMARY KEY DEFAULT gen_random_uuid(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   professional_id UUID NOT NULL,
   patient_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
   appointment_id UUID REFERENCES public.appointments(id) ON DELETE SET NULL,
@@ -69,7 +69,7 @@ CREATE POLICY "Paciente visualiza documentos emitidos para si" ON public.clinica
  FOR SELECT TO authenticated USING (patient_id = (SELECT auth.uid()));
 
 CREATE TABLE IF NOT EXISTS public.psychometric_evaluations (
-  id UUID PRIMARY PRIMARY KEY DEFAULT gen_random_uuid(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   patient_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
   professional_id UUID,
   scale_type TEXT NOT NULL CHECK (scale_type IN ('PHQ9','GAD7')),
