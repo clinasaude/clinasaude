@@ -3,9 +3,7 @@ import { Users, FileText, ClipboardList, Activity, Search, Plus, Download, Shiel
 
 type Patient = { id: string; name: string; email: string; phone: string; emergencyName: string; emergencyPhone: string; sessions: number; lastSession: string; privateNotes: string };
 type Evaluation = { patientId: string; scale: "PHQ-9" | "GAD-7"; score: number; date: string };
-const initialPatients: Patient[] = [
- { id: "demo-1", name: "Paciente demonstrativo", email: "exemplo@clina.app", phone: "—", emergencyName: "Contato cadastrado", emergencyPhone: "—", sessions: 4, lastSession: "—", privateNotes: "" }
-];
+const initialPatients: Patient[] = [];
 const phq = ["Pouco interesse ou prazer em fazer as coisas","Sentir-se triste, deprimido(a) ou sem esperança","Dificuldade para dormir ou dormir demais","Sentir-se cansado(a) ou com pouca energia","Falta de apetite ou comer demais","Sentir-se mal consigo, como se fosse um fracasso","Dificuldade para se concentrar","Mover-se ou falar lentamente, ou inquietação incomum","Pensamentos de que seria melhor morrer ou de se machucar"];
 const gad = ["Sentir-se nervoso(a), ansioso(a) ou muito tenso(a)","Não conseguir parar ou controlar as preocupações","Preocupar-se demais com diferentes coisas","Dificuldade para relaxar","Agitação que dificulta ficar parado(a)","Ficar facilmente irritado(a) ou impaciente","Sentir medo como se algo terrível pudesse acontecer"];
 const storagePatients = "clina-crm-patients-v1";
