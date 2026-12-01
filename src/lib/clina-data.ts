@@ -25,3 +25,7 @@ export async function submitEvaluation(input:{appointment_id:string;professional
 }
 
 export async function listPublicProfessionalEvaluations(professionalId:string){const{data,error}=await client().from("evaluations").select("rating,comment,created_at").eq("professional_id",professionalId).eq("is_public",true).order("created_at",{ascending:false}).limit(20);if(error)throw error;return data??[];}
+
+
+export async function createAvailabilitySlot(input:{professional_id:string;starts_at:string;ends_at:string}){const{data,error}=await client().from("availability_slots").insert({...input,is_available:true}).select("id,starts_at,ends_at,is_available").single();if(error)throw error;return data;}
+export async function deleteAvailabilitySlot(slotId:string,professionalId:string){const{error}=await client().from("availability_slots").delete().eq("id",slotId).eq("professional_id",professionalId).eq("is_available",true);if(error)throw error;}
