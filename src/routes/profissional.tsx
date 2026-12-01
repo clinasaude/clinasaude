@@ -5,6 +5,7 @@ import {toast} from "sonner";
 import {PortalLayout,Panel,Stat} from "@/components/clina/PortalLayout";
 import {RequireAuth} from "@/components/clina/RequireAuth";
 import {useAuth} from "@/components/clina/AuthProvider";
+import {supabase} from "@/lib/supabase";
 import {listMyAppointments,listMyClinicalRecords,saveClinicalRecord,listMyTransactions} from "@/lib/clina-data";
 import type {ClinaAppointment,ClinaClinicalRecord,ClinaTransaction} from "@/lib/clina-types";
 import {Button} from "@/components/ui/button";
@@ -13,6 +14,7 @@ import {summarizeTransactions,formatBRLFromCents} from "@/lib/finance-summary";
 export const Route=createFileRoute("/profissional")({head:()=>({meta:[{title:"Portal profissional — CLINA"}]}),component:Professional});
 function Professional(){const{user}=useAuth();const[tab,setTab]=useState("agenda"),[appointments,setAppointments]=useState<ClinaAppointment[]>([]),[records,setRecords]=useState<ClinaClinicalRecord[]>([]),[transactions,setTransactions]=useState<ClinaTransaction[]>([]),[selected,setSelected]=useState<ClinaAppointment|null>(null),[draft,setDraft]=useState(""),[savingRecord,setSavingRecord]=useState(false),[loading,setLoading]=useState(true),[agendaFilter,setAgendaFilter]=useState<"all"|"future"|"past">("all");
  useEffect(()=>{if(!user)return;let active=true;Promise.all([listMyAppointments(user.id,"professional"),listMyTransactions(user.id)]).then(([a,t])=>{if(active){setAppointments(a);setTransactions(t)}}).catch(e=>toast.error(e instanceof Error?e.message:"Falha ao carregar agenda.")).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[user]);
+ useEffect(()=>{if(!user||!supabase)return;let active=true;const refresh=async()=>{try{const rows=await listMyAppointments(user.id,"professional");if(active)setAppointments(rows);}catch(e){if(active)toast.error(e instanceof Error?e.message:"Não foi possível atualizar a agenda.");}};const channel=supabase.channel(`clina-professional-agenda-${user.id}`).on("postgres_changes",{event:"*",schema:"public",table:"appointments",filter:`professional_id=eq.${user.id}`},()=>{void refresh();}).on("postgres_changes",{event:"*",schema:"public",table:"availability_slots",filter:`professional_id=eq.${user.id}`},()=>{void refresh();}).subscribe();return()=>{active=false;void supabase.removeChannel(channel);}},[user]);
  async function openRecord(a:ClinaAppointment){setSelected(a);setRecords([]);try{const r=await listMyClinicalRecords(user!.id,a.id);setRecords(r);}catch(e){toast.error(e instanceof Error?e.message:"Acesso ao prontuário negado.");}}
  async function save(){if(!user||!selected||!draft.trim()||savingRecord)return;setSavingRecord(true);try{await saveClinicalRecord({appointment_id:selected.id,patient_id:selected.patient_id,professional_id:user.id,record_type:"note",title:"Evolução de sessão",content:draft.trim()});setDraft("");await openRecord(selected);toast.success("Evolução registrada no prontuário sigiloso.");}catch(e){toast.error(e instanceof Error?e.message:"Não foi possível salvar o prontuário.");}finally{setSavingRecord(false);}}
  const financeSummary=summarizeTransactions(transactions);
