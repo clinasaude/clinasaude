@@ -12,7 +12,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
           <nav className="hidden items-center gap-8 text-sm font-medium text-muted-foreground md:flex">
             <Link to="/profissionais" className="hover:text-primary">Encontrar profissionais</Link>
             <Link to="/planos" className="hover:text-primary">Planos</Link>
-            <Link to="/profissional" className="hover:text-primary">Para profissionais</Link>
+            <Link to="/cadastro-profissional" className="hover:text-primary">Para profissionais</Link>
           </nav>
           <div className="flex items-center gap-2">
             <Button variant="ghost" asChild><Link to="/entrar">Entrar</Link></Button>
