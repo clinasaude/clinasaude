@@ -18,7 +18,7 @@ function ProfessionalApplication() {
   const { user, profile, loading, configured } = useAuth();
   const navigate = useNavigate();
   const [publicName, setPublicName] = useState("");
-  const [category, setCategory] = useState("Psicólogo(a)");
+  const [category, setCategory] = useState("Psicologia");
   const [registrationType, setRegistrationType] = useState("CRP");
   const [registrationNumber, setRegistrationNumber] = useState("");
   const [registrationState, setRegistrationState] = useState("");
