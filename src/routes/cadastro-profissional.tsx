@@ -40,7 +40,7 @@ function ProfessionalApplication() {
       if (!active || !data) return;
       setExistingStatus(data.status);
       setPublicName(data.public_name ?? "");
-      setCategory(data.category ?? "Psicólogo(a)");
+      setCategory(data.category ?? "Psicologia");
       setRegistrationType(data.registration_type ?? "CRP");
       setRegistrationNumber(data.registration_number ?? "");
       setRegistrationState(data.registration_state?.trim() ?? "");
@@ -112,7 +112,7 @@ function ProfessionalApplication() {
           <form onSubmit={submit} className="mt-7 space-y-4">
             <div><label className="mb-1 block text-sm font-medium">Nome profissional</label><Input required minLength={3} maxLength={120} value={publicName} onChange={(e) => setPublicName(e.target.value)} /></div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <div><label className="mb-1 block text-sm font-medium">Categoria</label><select className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={category} onChange={(e) => { setCategory(e.target.value); setRegistrationType(e.target.value === "Psiquiatra" ? "CRM" : "CRP"); }}><option>Psicólogo(a)</option><option>Psicanalista</option><option>Psiquiatra</option></select></div>
+              <div><label className="mb-1 block text-sm font-medium">Categoria</label><select className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={category} onChange={(e) => { setCategory(e.target.value); setRegistrationType(e.target.value === "Psiquiatria" ? "CRM" : "CRP"); }}><option value="Psicologia">Psicologia</option><option value="Psicanálise">Psicanálise</option><option value="Psiquiatria">Psiquiatria</option></select></div>
               <div><label className="mb-1 block text-sm font-medium">Conselho / registro</label><select className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={registrationType} onChange={(e) => setRegistrationType(e.target.value)}><option>CRP</option><option>CRM</option><option>Outro</option></select></div>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
