@@ -29,3 +29,21 @@ export async function listPublicProfessionalEvaluations(professionalId:string){c
 
 export async function createAvailabilitySlot(input:{professional_id:string;starts_at:string;ends_at:string}){const{data,error}=await client().from("availability_slots").insert({...input,is_available:true}).select("id,starts_at,ends_at,is_available").single();if(error)throw error;return data;}
 export async function deleteAvailabilitySlot(slotId:string,professionalId:string){const{error}=await client().from("availability_slots").delete().eq("id",slotId).eq("professional_id",professionalId).eq("is_available",true);if(error)throw error;}
+
+export async function createAvailabilitySlot(input:{professional_id:string;starts_at:string;ends_at:string}){
+ const start=new Date(input.starts_at),end=new Date(input.ends_at);
+ if(!Number.isFinite(start.getTime())||!Number.isFinite(end.getTime())||start>=end)throw new Error("Intervalo de horário inválido.");
+ if(start.getTime()<=Date.now())throw new Error("O horário precisa ser futuro.");
+ if(end.getTime()-start.getTime()>3*60*60*1000)throw new Error("O intervalo máximo é de 3 horas.");
+ const db=client();
+ const{data:overlap,error:overlapError}=await db.from("availability_slots").select("id").eq("professional_id",input.professional_id).eq("is_available",true).lt("starts_at",input.ends_at).gt("ends_at",input.starts_at).limit(1);
+ if(overlapError)throw overlapError;
+ if(overlap?.length)throw new Error("Este horário se sobrepõe a outro horário disponível.");
+ const{data,error}=await db.from("availability_slots").insert({...input,is_available:true}).select("id,professional_id,starts_at,ends_at,is_available").single();
+ if(error)throw error;
+ return data;
+}
+export async function deleteAvailabilitySlot(slotId:string,professionalId:string){
+ const{error}=await client().from("availability_slots").delete().eq("id",slotId).eq("professional_id",professionalId).eq("is_available",true).gt("starts_at",new Date().toISOString());
+ if(error)throw error;
+}
