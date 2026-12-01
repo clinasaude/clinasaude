@@ -1,46 +1,48 @@
-import { useMemo, useState } from "react";
-import { Users, FileText, ClipboardList, Activity, Search, Plus, Download, ShieldCheck, Phone, CalendarDays, HeartPulse } from "lucide-react";
+import { ShieldAlert, Database, LockKeyhole, ArrowLeft } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 
-type Patient = { id: string; name: string; email: string; phone: string; emergencyName: string; emergencyPhone: string; sessions: number; lastSession: string; privateNotes: string };
-type Evaluation = { patientId: string; scale: "PHQ-9" | "GAD-7"; score: number; date: string };
-const initialPatients: Patient[] = [
- { id: "demo-1", name: "Paciente demonstrativo", email: "exemplo@clina.app", phone: "—", emergencyName: "Contato cadastrado", emergencyPhone: "—", sessions: 4, lastSession: "—", privateNotes: "" }
-];
-const phq = ["Pouco interesse ou prazer em fazer as coisas","Sentir-se triste, deprimido(a) ou sem esperança","Dificuldade para dormir ou dormir demais","Sentir-se cansado(a) ou com pouca energia","Falta de apetite ou comer demais","Sentir-se mal consigo, como se fosse um fracasso","Dificuldade para se concentrar","Mover-se ou falar lentamente, ou inquietação incomum","Pensamentos de que seria melhor morrer ou de se machucar"];
-const gad = ["Sentir-se nervoso(a), ansioso(a) ou muito tenso(a)","Não conseguir parar ou controlar as preocupações","Preocupar-se demais com diferentes coisas","Dificuldade para relaxar","Agitação que dificulta ficar parado(a)","Ficar facilmente irritado(a) ou impaciente","Sentir medo como se algo terrível pudesse acontecer"];
-const storagePatients = "clina-crm-patients-v1";
-const storageEvaluations = "clina-crm-evaluations-v1";
-const severity = (scale: "PHQ-9" | "GAD-7", score: number) => scale === "PHQ-9" ? (score <= 4 ? "Mínimo" : score <= 9 ? "Leve" : score <= 14 ? "Moderado" : score <= 19 ? "Moderadamente grave" : "Grave") : (score <= 4 ? "Mínimo" : score <= 9 ? "Leve" : score <= 14 ? "Moderado" : "Grave");
 export default function ProfessionalCRM() {
- const [patients, setPatients] = useState<Patient[]>(() => { try { return JSON.parse(localStorage.getItem(storagePatients) || JSON.stringify(initialPatients)); } catch { return initialPatients; }});
- const [evaluations, setEvaluations] = useState<Evaluation[]>(() => { try { return JSON.parse(localStorage.getItem(storageEvaluations) || "[]"); } catch { return []; }});
- const [selectedId, setSelectedId] = useState(patients[0]?.id || "");
- const [search, setSearch] = useState("");
- const [tab, setTab] = useState<"overview" | "docs" | "scales">("overview");
- const [note, setNote] = useState("");
- const [docType, setDocType] = useState("Declaração de Comparecimento");
- const [scale, setScale] = useState<"PHQ-9" | "GAD-7">("PHQ-9");
- const [answers, setAnswers] = useState<number[]>([]);
- const selected = patients.find(p=>p.id===selectedId);
- const filtered = patients.filter(p=>p.name.toLowerCase().includes(search.toLowerCase()));
- const patientEvals = evaluations.filter(e=>e.patientId===selectedId);
- const questions = scale === "PHQ-9" ? phq : gad;
- const score = answers.reduce((a,b)=>a+b,0);
- const savePatients = (next:Patient[])=>{ setPatients(next); localStorage.setItem(storagePatients,JSON.stringify(next)); };
- const saveEvals = (next:Evaluation[])=>{ setEvaluations(next); localStorage.setItem(storageEvaluations,JSON.stringify(next)); };
- const addDemoPatient = () => { const name=window.prompt("Nome do paciente"); if(!name?.trim())return; const p:Patient={id:crypto.randomUUID(),name:name.trim(),email:"",phone:"",emergencyName:"",emergencyPhone:"",sessions:0,lastSession:"Ainda não atendido",privateNotes:""}; savePatients([...patients,p]);setSelectedId(p.id); };
- const saveNote = ()=>{ if(!selected||!note.trim())return; savePatients(patients.map(p=>p.id===selected.id?{...p,privateNotes:p.privateNotes+(p.privateNotes?"\n\n":"")+new Date().toLocaleDateString("pt-BR")+" — "+note.trim()}:p));setNote(""); };
- const generateDocument = ()=>{ if(!selected)return; const date=new Date().toLocaleDateString("pt-BR"); const body=docType==="Declaração de Comparecimento"?`Declaro, para os devidos fins, que ${selected.name} esteve em atendimento psicológico nesta data, ${date}, em sessão realizada pela CLINA.\n\nDocumento emitido a pedido do(a) paciente.\n\nProfissional responsável: ____________________\nRegistro profissional: ____________________\nAssinatura: ____________________`:docType==="Declaração de Acompanhamento Contínuo"?`Declaro que ${selected.name} encontra-se em acompanhamento profissional na CLINA. As informações adicionais devem ser incluídas somente quando necessárias e autorizadas.\n\nData de emissão: ${date}\n\nProfissional responsável: ____________________\nRegistro profissional: ____________________\nAssinatura: ____________________`:`Encaminho ${selected.name} para avaliação/atendimento por profissional ou serviço de saúde pertinente. Motivo e informações clínicas deverão ser preenchidos pelo profissional emitente conforme necessidade, consentimento e normas aplicáveis.\n\nData: ${date}\nProfissional responsável: ____________________\nRegistro profissional: ____________________\nAssinatura: ____________________`; const w=window.open("","_blank","noopener,noreferrer"); if(!w)return; w.document.write(`<!doctype html><html><head><title>${docType} - CLINA</title><style>body{font-family:Arial,sans-serif;margin:60px;color:#24324a}header{border-bottom:2px solid #7662a9;padding-bottom:16px;color:#7662a9}h1{font-size:22px}main{white-space:pre-wrap;line-height:1.8;margin-top:50px}footer{margin-top:70px;text-align:center}</style></head><body><header><h1>CLINA | Saúde Mental & Bem-estar</h1></header><main><h2>${docType}</h2>${body}</main><footer>CLINA — Documento para revisão e assinatura do profissional emitente.</footer><script>window.onload=()=>window.print()<\/script></body></html>`); w.document.close(); };
- const saveEvaluation = ()=>{ if(!selected||answers.length!==questions.length)return; saveEvals([{patientId:selected.id,scale,score,date:new Date().toISOString()},...evaluations]);setAnswers([]); };
- const tabs=[{key:"overview",label:"Ficha 360º",icon:Users},{key:"docs",label:"Documentos",icon:FileText},{key:"scales",label:"Escalas",icon:Activity}];
- return <main className="min-h-screen bg-slate-50 p-4 text-slate-800 md:p-8"><div className="mx-auto max-w-7xl space-y-6">
-  <header className="rounded-3xl bg-gradient-to-r from-violet-800 to-indigo-700 p-7 text-white shadow-sm"><div className="flex items-center gap-2 text-violet-100"><HeartPulse size={19}/> CLINA · Área do profissional</div><h1 className="mt-2 text-3xl font-semibold">CRM Clínico 360º</h1><p className="mt-2 max-w-2xl text-violet-100">Organize seu acompanhamento, documentos e registros em um espaço de trabalho.</p></header>
-  <div className="grid gap-5 lg:grid-cols-[300px_1fr]"><aside className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200"><div className="flex items-center justify-between"><h2 className="font-semibold">Pacientes</h2><button onClick={addDemoPatient} className="rounded-lg bg-violet-100 p-2 text-violet-700" aria-label="Adicionar paciente"><Plus size={17}/></button></div><div className="relative mt-3"><Search size={16} className="absolute left-3 top-3 text-slate-400"/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar paciente" className="w-full rounded-xl border p-2 pl-9 text-sm"/></div><div className="mt-3 space-y-1">{filtered.map(p=><button key={p.id} onClick={()=>setSelectedId(p.id)} className={`w-full rounded-xl p-3 text-left ${selectedId===p.id?"bg-violet-50 ring-1 ring-violet-200":"hover:bg-slate-50"}`}><div className="font-medium">{p.name}</div><div className="mt-1 text-xs text-slate-500">{p.sessions} sessões · {p.lastSession}</div></button>)}</div></aside>
-  <section className="min-w-0 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 md:p-7">{selected?<><div className="flex flex-wrap items-start justify-between gap-4"><div><h2 className="text-2xl font-semibold">{selected.name}</h2><p className="mt-1 text-sm text-slate-500">Ficha de acompanhamento</p></div><div className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800"><ShieldCheck size={15} className="mr-1 inline"/> Área confidencial</div></div><nav className="mt-5 flex flex-wrap gap-2 border-b pb-3">{tabs.map(t=><button key={t.key} onClick={()=>setTab(t.key as typeof tab)} className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm ${tab===t.key?"bg-violet-100 text-violet-800":"text-slate-500 hover:bg-slate-50"}`}><t.icon size={16}/>{t.label}</button>)}</nav>
-  {tab==="overview"&&<div className="mt-5 space-y-5"><div className="grid gap-3 sm:grid-cols-3"><div className="rounded-xl bg-slate-50 p-4"><CalendarDays size={17} className="text-violet-600"/><p className="mt-2 text-xs text-slate-500">Sessões registradas</p><p className="text-xl font-semibold">{selected.sessions}</p></div><div className="rounded-xl bg-slate-50 p-4"><Phone size={17} className="text-rose-600"/><p className="mt-2 text-xs text-slate-500">Contato emergência</p><p className="font-semibold">{selected.emergencyName||"Não cadastrado"}</p><p className="text-sm">{selected.emergencyPhone||"—"}</p></div><div className="rounded-xl bg-slate-50 p-4"><Users size={17} className="text-indigo-600"/><p className="mt-2 text-xs text-slate-500">Contato</p><p className="font-semibold">{selected.email||"Email não informado"}</p><p className="text-sm">{selected.phone||"Telefone não informado"}</p></div></div><div><label className="font-semibold">Anotações profissionais</label><p className="mb-2 text-xs text-slate-500">Somente para uso profissional — não substitui o prontuário oficial.</p><textarea value={note} onChange={e=>setNote(e.target.value)} placeholder="Adicionar anotação ao acompanhamento…" className="mt-1 min-h-24 w-full rounded-xl border p-3"/><button onClick={saveNote} disabled={!note.trim()} className="mt-2 rounded-xl bg-violet-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-40">Salvar nota</button><div className="mt-3 rounded-xl bg-slate-50 p-3 text-sm whitespace-pre-wrap">{selected.privateNotes||"Nenhuma anotação registrada."}</div></div></div>}
-  {tab==="docs"&&<div className="mt-5 max-w-xl space-y-4"><h3 className="font-semibold">Gerador de documentos</h3><p className="text-sm text-slate-500">Abra uma versão para impressão e salve em PDF pelo navegador. Revise e complete os dados antes da assinatura.</p><select value={docType} onChange={e=>setDocType(e.target.value)} className="w-full rounded-xl border p-3"><option>Declaração de Comparecimento</option><option>Declaração de Acompanhamento Contínuo</option><option>Encaminhamento Profissional</option></select><button onClick={generateDocument} className="flex items-center gap-2 rounded-xl bg-violet-700 px-4 py-2.5 text-white"><Download size={16}/> Gerar/Imprimir PDF</button></div>}
-  {tab==="scales"&&<div className="mt-5 space-y-5"><div className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">Instrumentos de rastreio não substituem avaliação clínica nem diagnóstico. Aplicar e interpretar conforme contexto, protocolo e capacitação profissional.</div><div className="flex flex-wrap gap-2"><select value={scale} onChange={e=>{setScale(e.target.value as typeof scale);setAnswers([])}} className="rounded-xl border p-2"><option>PHQ-9</option><option>GAD-7</option></select><span className="self-center text-sm text-slate-500">{questions.length} itens · respostas 0 a 3</span></div><div className="space-y-3">{questions.map((q,i)=><div key={q} className="rounded-xl border p-3"><p className="text-sm font-medium">{i+1}. {q}</p><div className="mt-2 flex flex-wrap gap-2">{["0 · Nenhuma vez","1 · Vários dias","2 · Mais da metade","3 · Quase todos"].map((label,v)=><button key={v} onClick={()=>setAnswers(old=>{const next=[...old];next[i]=v;return next})} className={`rounded-lg border px-3 py-2 text-xs ${answers[i]===v?"border-violet-400 bg-violet-100 text-violet-800":"bg-white text-slate-600"}`}>{label}</button>)}</div></div>)}</div><button onClick={saveEvaluation} disabled={answers.length!==questions.length} className="rounded-xl bg-violet-700 px-4 py-2 text-white disabled:opacity-40">Salvar avaliação · {score}/{questions.length*3}</button><div className="rounded-xl border p-4"><h4 className="font-semibold">Histórico de avaliações</h4>{patientEvals.length?patientEvals.map((e,i)=><div key={i} className="mt-2 flex items-center justify-between rounded-lg bg-slate-50 p-3 text-sm"><span>{e.scale} · {new Date(e.date).toLocaleDateString("pt-BR")}</span><span className="font-semibold">{e.score} pontos</span></div>):<p className="mt-2 text-sm text-slate-500">Ainda não há avaliações registradas.</p>}</div></div>}
-  </>:<div className="py-16 text-center text-slate-500">Cadastre ou selecione um paciente para abrir a ficha.</div>}</section></div>
-  <p className="flex items-center justify-center gap-2 text-center text-xs text-slate-400"><ShieldCheck size={14}/> CRM em protótipo — dados armazenados neste navegador; não utilizar dados reais até integração Supabase/RLS.</p>
- </div></main>;
+  return (
+    <main className="min-h-screen bg-slate-50 p-4 text-slate-800 md:p-8">
+      <div className="mx-auto max-w-3xl space-y-6">
+        <header className="rounded-3xl bg-gradient-to-r from-violet-800 to-indigo-700 p-7 text-white shadow-sm">
+          <p className="text-sm text-violet-100">CLINA · Área do profissional</p>
+          <h1 className="mt-2 text-3xl font-semibold">CRM Clínico</h1>
+          <p className="mt-2 text-violet-100">Prontuários e acompanhamento com privacidade e segurança.</p>
+        </header>
+        <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5 md:p-7">
+          <div className="flex items-start gap-3">
+            <ShieldAlert className="mt-1 shrink-0 text-amber-700" size={24}/>
+            <div>
+              <h2 className="text-lg font-semibold text-amber-900">Módulo em integração segura</h2>
+              <p className="mt-2 text-sm leading-6 text-amber-900">
+                Este CRM anterior armazenava anotações e avaliações no navegador. Por segurança, o registro clínico local foi descontinuado neste módulo. Não insira dados de pacientes nesta tela.
+              </p>
+            </div>
+          </div>
+        </section>
+        <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 md:p-7">
+          <div className="flex items-start gap-3">
+            <Database className="mt-1 shrink-0 text-violet-700" size={22}/>
+            <div>
+              <h2 className="font-semibold">Próxima integração</h2>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-600">
+                <li>Carregar pacientes a partir de consultas autorizadas no Supabase.</li>
+                <li>Persistir notas clínicas em banco de dados, com RLS e vínculo a consultas.</li>
+                <li>Registrar avaliações clínicas com autorização e acesso restrito.</li>
+                <li>Verificar profissional responsável e permissões antes de exibir ou salvar dados.</li>
+              </ul>
+            </div>
+          </div>
+          <div className="mt-5 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
+            <LockKeyhole className="mr-2 inline text-violet-700" size={16}/>
+            Os prontuários são dados sensíveis e devem permanecer acessíveis apenas ao profissional autorizado, conforme as regras de acesso do sistema.
+          </div>
+        </section>
+        <Link to="/profissional" className="inline-flex items-center gap-2 rounded-xl border bg-white px-4 py-2 text-sm font-medium hover:bg-slate-100">
+          <ArrowLeft size={16}/> Voltar ao portal profissional
+        </Link>
+      </div>
+    </main>
+  );
 }
