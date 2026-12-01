@@ -65,6 +65,7 @@ function ProfessionalApplication() {
     setBusy(true);
     try {
       const payload = {
+        status: "pending" as const,
         public_name: publicName.trim(),
         category,
         registration_type: registrationType,
