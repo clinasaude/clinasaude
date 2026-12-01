@@ -2,7 +2,8 @@ import {createFileRoute,Link,notFound,useNavigate} from "@tanstack/react-router"
 import {useEffect,useState} from "react";
 import {Star,Video,ShieldCheck} from "lucide-react";
 import {toast} from "sonner";
-import {SiteLayout} from "@/components/clina/SiteLayout";\nimport {useAuth} from "@/components/clina/AuthProvider";
+import {SiteLayout} from "@/components/clina/SiteLayout";
+import {useAuth} from "@/components/clina/AuthProvider";
 import {getProfessional,listAvailableSlots,bookAppointment} from "@/lib/clina-data";
 import type {ClinaSlot} from "@/lib/clina-types";
 import {brl} from "@/lib/finance";
