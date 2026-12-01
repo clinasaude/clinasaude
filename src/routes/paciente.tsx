@@ -11,7 +11,7 @@ import {Button} from "@/components/ui/button";
 import {Textarea} from "@/components/ui/textarea";
 import {supabase} from "@/lib/supabase";
 export const Route=createFileRoute("/paciente")({head:()=>({meta:[{title:"Portal do paciente — CLINA"}]}),component:Patient});
-type PatientEvaluation={id:string;appointment_id:string;professional_id:string;rating:number;comment:string|null;created_at:string};
+type PatientEvaluation={id:string;appointment_id:string;professional_id?:string;rating:number;comment:string|null;created_at:string};
 const moods=["😔","😕","😐","🙂","😊"];
 function Patient(){
  const{user}=useAuth();const[tab,setTab]=useState("agenda"),[appointments,setAppointments]=useState<ClinaAppointment[]>([]),[entries,setEntries]=useState<ClinaDiaryEntry[]>([]),[mood,setMood]=useState(3),[note,setNote]=useState(""),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[cancellingId,setCancellingId]=useState(""),[evaluations,setEvaluations]=useState<PatientEvaluation[]>([]),[rating,setRating]=useState(5),[comment,setComment]=useState(""),[evalAppointment,setEvalAppointment]=useState(""),[submittingEval,setSubmittingEval]=useState(false);
